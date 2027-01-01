@@ -53,7 +53,12 @@ h2 { font-size:15px; margin:28px 0 10px;}
 <div class="badges" id="c-badges"></div>
 </div>
 <span id="auth-area"></span>
-<h2>ツアーを開いて、行った公演をタップ</h2>
+<div id="wizard" style="background:#fff;border:1px solid #e8d5bf;border-radius:16px;padding:18px;margin-top:24px">
+    <div style="font-weight:900;font-size:16px">年ごとに振り返って入力</div>
+    <p style="font-size:12px;color:#8a7460;margin:6px 0 12px;line-height:1.7">1999年から1年ずつ聞きます。行った年だけ公演を選んでください。途中でやめても保存されます。</p>
+    <div id="wiz-body"></div>
+  </div>
+  <h2>ツアーを開いて、行った公演をタップ</h2>
   <input id="tour-search" type="search" placeholder="ツアー名・年で検索（例: 2019、水）" style="width:100%;padding:12px 14px;border:1px solid #e8d5bf;border-radius:12px;font-size:14px;margin-bottom:10px;background:#fff">
   <div style="display:flex;gap:8px;margin-bottom:12px">
     <button class="auth-btn" data-era="all">すべて</button>
@@ -152,6 +157,7 @@ document.querySelectorAll('[data-era]').forEach(b => b.onclick = () => {
   document.querySelectorAll('[data-era]').forEach(x => x.style.cssText = '');
   b.style.cssText = 'background:#f08300;color:#fff;border-color:#f08300';
   renderTours();
+  if (wizYear !== null) renderWizard();
 });
 function renderTours(){
 const tours = new Map();
@@ -241,7 +247,75 @@ function saveCardImage(){
 }
 document.getElementById('save-img').onclick = saveCardImage;
 
-loadData().then(render).catch(e => { document.getElementById('c-title').textContent = '読み込み失敗'; console.error(e);});
+
+let wizYear = null;
+function wizYears(){
+  const ys = [...new Set(livesData.map(l => parseInt(l.date.slice(0,4),10)))].sort((a,b)=>a-b);
+  return ys;
+}
+function renderWizard(){
+  const body = document.getElementById('wiz-body');
+  if (!body) return;
+  if (wizYear === null) {
+    body.innerHTML = '<button class="auth-btn" id="wiz-start" style="background:#f08300;color:#fff;border-color:#f08300;padding:10px 22px;font-size:14px;font-weight:700">振り返りを始める</button>';
+    document.getElementById('wiz-start').onclick = () => { wizYear = wizYears()[0]; renderWizard(); };
+    return;
+  }
+  const years = wizYears();
+  const idx = years.indexOf(wizYear);
+  if (idx === -1 || wizYear > years[years.length-1]) {
+    body.innerHTML = '<div style="font-weight:700">振り返り完了！おつかれさまでした 🎉</div><button class="auth-btn" id="wiz-again" style="margin-top:10px">最初からもう一度</button>';
+    document.getElementById('wiz-again').onclick = () => { wizYear = years[0]; renderWizard(); };
+    return;
+  }
+  const lives = livesData.filter(l => l.date.startsWith(String(wizYear))).sort((a,b)=>a.date.localeCompare(b.date));
+  const tours = [...new Set(lives.map(l => l.tour || '単発公演'))];
+  let h = `<div style="display:flex;justify-content:space-between;align-items:baseline">
+      <div style="font-size:34px;font-weight:900">${wizYear}年</div>
+      <div style="font-size:11px;color:#8a7460">${idx+1} / ${years.length}年 ・ ${lives.length}公演</div>
+    </div>
+    <div style="height:6px;background:#f3e2cc;border-radius:3px;margin:8px 0 12px"><div style="height:100%;width:${(idx+1)/years.length*100}%;background:#f08300;border-radius:3px"></div></div>
+    <div style="font-size:12px;color:#8a7460;margin-bottom:10px">${tours.join(' / ')}</div>
+    <div id="wiz-lives"></div>
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <button class="auth-btn" id="wiz-prev" ${idx===0?'disabled style="opacity:.4"':''}>← 前の年</button>
+      <button class="auth-btn" id="wiz-skip" style="flex:1">この年は行ってない</button>
+      <button class="auth-btn" id="wiz-next" style="flex:1;background:#f08300;color:#fff;border-color:#f08300;font-weight:700">次の年 →</button>
+    </div>`;
+  body.innerHTML = h;
+  const wrap = document.getElementById('wiz-lives');
+  lives.forEach(live => {
+    const row = document.createElement('div');
+    const on = attendedSet.has(live.id);
+    row.className = 'tour' + (on ? ' on' : '');
+    row.style.cssText = 'padding:10px 13px;margin-bottom:6px';
+    row.innerHTML = `<div class="box">${on ? '✓' : ''}</div><div class="name" style="font-size:13px">${live.date.slice(5)} ${live.venue || ''}<br><span style="font-size:11px;color:#8a7460">${live.tour || ''}</span></div>`;
+    row.onclick = () => {
+      if (attendedSet.has(live.id)) { attendedSet.delete(live.id); }
+      else {
+        attendedSet.add(live.id);
+        live.setlist.forEach(songName => {
+          const ids = nameToIds[norm(songName)];
+          if (!ids) return;
+          ids.forEach(id => {
+            checkedSet.add(id);
+            const gk = idToGroup[id];
+            if (gk && groupMap[gk]) groupMap[gk].forEach(t => checkedSet.add(t));
+          });
+        });
+      }
+      saveAll(); render();
+    };
+    wrap.appendChild(row);
+  });
+  const go = (y) => { wizYear = y; renderWizard(); document.getElementById('wizard').scrollIntoView({behavior:'smooth', block:'start'}); };
+  document.getElementById('wiz-next').onclick = () => go(years[idx+1] ?? wizYear + 1);
+  document.getElementById('wiz-skip').onclick = () => go(years[idx+1] ?? wizYear + 1);
+  const prev = document.getElementById('wiz-prev');
+  if (prev && idx > 0) prev.onclick = () => go(years[idx-1]);
+}
+
+loadData().then(() => { render(); renderWizard(); }).catch(e => { document.getElementById('c-title').textContent = '読み込み失敗'; console.error(e);});
 </script>
 <script src="./firebase-sync.js"></script>
 </body>
