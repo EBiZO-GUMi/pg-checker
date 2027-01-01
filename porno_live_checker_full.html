@@ -338,6 +338,24 @@
   .badge img.art { width:72px; height:72px; border-radius:8px; object-fit:cover; }
   .badge.locked { opacity:0.45; filter:grayscale(1); }
   .badge.unlocked { border-color:var(--accent); background:#fff3e6; }
+
+  @media (max-width: 600px) {
+    header { padding: 16px 14px 14px; }
+    h1 { font-size: 30px; }
+    .intro { font-size: 11px; }
+    .stats-bar { gap: 12px; }
+    .stat-num { font-size: 24px; }
+    .tab-bar { flex-wrap: wrap; }
+    .tab-btn { flex: 1 1 40%; font-size: 12px; padding: 9px 6px; text-align: center; }
+    .controls { padding: 0 14px; }
+    main, #setlist-wrap, #map-wrap, #stats-wrap { padding: 14px !important; }
+    .section-title { font-size: 15px !important; }
+    .live-date-label { width: auto; font-size: 12px; }
+    .live-row-header { padding: 9px 10px; gap: 6px; }
+    .attend-btn { font-size: 10px; padding: 3px 7px; }
+    .rank-row { font-size: 12px; padding: 7px 9px; }
+    .badge-grid { grid-template-columns: repeat(auto-fill,minmax(105px,1fr)); }
+  }
   .setlist-content-wrap { display:none; }
   .setlist-info-bar { color:var(--muted); font-size:11px; margin-bottom:14px; padding:0 4px; }
 
