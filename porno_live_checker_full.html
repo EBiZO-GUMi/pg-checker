@@ -314,6 +314,8 @@
   .year-body { padding:8px 0 2px 10px; }
 
   /* ── STATS / BADGES ── */
+  .share-x-btn { display:inline-block; background:#000; color:#fff; text-decoration:none; font-size:13px; font-weight:700; padding:9px 22px; border-radius:999px; }
+  .share-x-btn:hover { opacity:0.85; }
   .stats-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; margin-bottom:22px; }
   .stats-card { background:var(--surface); border:1px solid #e8d5bf; border-radius:10px; padding:14px; text-align:center; }
   .stats-card .num { font-family:'Bebas Neue',sans-serif; font-size:34px; color:var(--accent); line-height:1; }
@@ -1538,6 +1540,11 @@ function renderStats(){
       <div class="stats-card"><div class="num">${prefs.size}<span style="font-size:16px;color:var(--muted)">/47</span></div><div class="lbl">参戦都道府県</div></div>
       <div class="stats-card"><div class="num">${toursAttended.size}</div><div class="lbl">参戦ツアー数</div></div>
       <div class="stats-card"><div class="num">${unlocked+albumUnlocked}<span style="font-size:16px;color:var(--muted)">/${badges.length+albumBadges.length}</span></div><div class="lbl">実績バッジ</div></div>
+    </div>
+    <div style="text-align:center;margin-bottom:8px;">
+      <a class="share-x-btn" target="_blank" rel="noopener" href="${'https://twitter.com/intent/tweet?text=' + encodeURIComponent(
+        `ポルノグラフィティ ライブ聴いたチェッカー🎤\n参戦 ${attended.length}公演 / 聴いた曲 ${heardSongs}/${totalSongs}（${totalSongs?Math.round(heardSongs/totalSongs*100):0}%）\n参戦都道府県 ${prefs.size}/47・実績バッジ ${unlocked+albumUnlocked}/${badges.length+albumBadges.length}\n#ポルノグラフィティ`
+      ) + '&url=' + encodeURIComponent('https://ebizo-gumi.github.io/pg-checker/porno_live_checker_full.html')}">𝕏 に投稿する</a>
     </div>
     ${attended.length===0 ? '<div style="text-align:center;color:var(--muted);padding:20px;font-size:14px;">ライブセトリタブで「参戦した」を付けると、ここに統計とバッジが育ちます</div>' : ''}
     ${yearList.length ? `<div class="stats-h">年別参戦数</div>
