@@ -980,6 +980,26 @@ function findSongIds(name) {
   return nameToIds[norm(name)] || null;
 }
 
+// 参戦済み公演のセトリ曲は起動時にも全チェックへ同期（既存の参戦記録にも遡って適用）
+(function syncAttendedToChecked(){
+  let changed = false;
+  livesData.forEach(live => {
+    if (!attendedSet.has(live.id)) return;
+    live.setlist.forEach(name => {
+      const ids = findSongIds(name);
+      if (!ids) return;
+      ids.forEach(id => {
+        if (!checkedSet.has(id)) { checkedSet.add(id); changed = true; }
+        const gk = idToGroup[id];
+        if (gk && groupMap[gk]) groupMap[gk].forEach(tid => {
+          if (!checkedSet.has(tid)) { checkedSet.add(tid); changed = true; }
+        });
+      });
+    });
+  });
+  if (changed) { save(); render(); }
+})();
+
 // ── OPEN STATE ────────────────────────────────────────
 const openTours = new Set();
 const openLives = new Set();
