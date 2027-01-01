@@ -1466,6 +1466,27 @@ function renderStats(){
     streak = Math.max(streak,cur); prev=y;
   });
 
+
+  // 10年以上ぶりの演奏を聴いた曲（前回演奏から10年以上空いた公演に参戦）
+  const perfBySong = new Map();
+  [...livesData].sort((a,b)=>a.date.localeCompare(b.date)).forEach(l => {
+    new Set(l.setlist.map(norm)).forEach(n => {
+      if (!nameToIds[n]) return;
+      if (!perfBySong.has(n)) perfBySong.set(n, []);
+      perfBySong.get(n).push(l);
+    });
+  });
+  const revival = [];
+  perfBySong.forEach((lives, n) => {
+    for (let i=1;i<lives.length;i++){
+      const gapYears = (new Date(lives[i].date) - new Date(lives[i-1].date)) / (365.25*24*3600*1000);
+      if (gapYears >= 10 && attendedSet.has(lives[i].id)) {
+        revival.push({ n, gap: Math.floor(gapYears), date: lives[i].date, prev: lives[i-1].date });
+      }
+    }
+  });
+  revival.sort((a,b)=>b.gap-a.gap);
+
   const badges = [
     ['🎤','初参戦','ライブに1回参戦', attended.length, 1],
     ['🔥','参戦10回','10公演参戦', attended.length, 10],
@@ -1480,6 +1501,7 @@ function renderStats(){
     ['💿','200曲聴いた','チェック200曲', heardSongs, 200],
     ['🌟','全曲制覇','全曲チェック', heardSongs, totalSongs],
     ['💎','レア曲ハンター','演奏5回以下の曲を聴いた', rare.length, 1],
+    ['🦄','復活曲ハンター','10年以上ぶりの演奏を聴いた', revival.length, 1],
     ['🎆','年越し参戦','12/31の公演に参戦', newYearEve?1:0, 1],
     ['🚌','ツアー追っかけ','同一ツアー5公演参戦', maxTour, 5],
     ['📅','5年連続参戦','5年連続で参戦', streak, 5],
@@ -1527,6 +1549,8 @@ function renderStats(){
       ranking.map(([n,c],i)=>`<div class="rank-row"><span class="rk">${i+1}</span><span class="nm">${displayName.get(n)||n}</span><span class="ct">${c} 回</span></div>`).join('') : ''}
     ${rare.length ? `<div class="stats-h">聴いたレア曲（全${livesData.length}公演で5回以下）</div>` +
       rare.map(n=>`<div class="rank-row"><span class="rk">💎</span><span class="nm">${displayName.get(n)||n}</span><span class="ct">演奏 ${playCount.get(n)} 回</span></div>`).join('') : ''}
+    ${revival.length ? `<div class="stats-h">10年以上ぶりの演奏を聴いた曲</div>` +
+      revival.slice(0,10).map(r=>`<div class="rank-row"><span class="rk">🦄</span><span class="nm">${displayName.get(r.n)||r.n}</span><span class="ct">${r.gap}年ぶり（${r.prev} → ${r.date}）</span></div>`).join('') : ''}
     <div class="stats-h">実績バッジ（${unlocked}/${badges.length}）</div>
     <div class="badge-grid">${badges.map(([ico,name,desc,cur2,goal])=>{
       const ok = cur2>=goal;
