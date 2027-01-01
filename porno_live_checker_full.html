@@ -311,6 +311,29 @@
   .year-name { font-family:'Bebas Neue',sans-serif; font-size:18px; color:var(--gold); letter-spacing:0.06em; flex:1; }
   .year-count { font-size:11px; color:var(--muted); }
   .year-body { padding:8px 0 2px 10px; }
+
+  /* ── STATS / BADGES ── */
+  .stats-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; margin-bottom:22px; }
+  .stats-card { background:var(--surface); border:1px solid #e8d5bf; border-radius:10px; padding:14px; text-align:center; }
+  .stats-card .num { font-family:'Bebas Neue',sans-serif; font-size:34px; color:var(--accent); line-height:1; }
+  .stats-card .lbl { font-size:11px; color:var(--muted); margin-top:4px; }
+  .stats-h { font-size:16px; font-weight:700; color:var(--text); margin:22px 0 10px; border-left:4px solid var(--accent); padding-left:8px; }
+  .year-chart { display:flex; align-items:flex-end; gap:3px; height:110px; padding-top:16px; }
+  .year-bar-wrap { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; min-width:0; }
+  .year-bar { width:100%; max-width:26px; background:linear-gradient(180deg,var(--accent2),var(--accent)); border-radius:3px 3px 0 0; }
+  .year-bar-n { font-size:10px; color:var(--accent); font-weight:700; }
+  .year-bar-y { font-size:9px; color:var(--muted); transform:rotate(-45deg); transform-origin:top left; white-space:nowrap; margin-top:6px; height:22px; }
+  .rank-row { display:flex; gap:10px; align-items:baseline; padding:7px 12px; border:1px solid #e8d5bf; border-radius:8px; margin-bottom:6px; background:var(--surface); font-size:13px; }
+  .rank-row .rk { font-family:'Bebas Neue',sans-serif; color:var(--gold); font-size:16px; width:24px; }
+  .rank-row .nm { flex:1; }
+  .rank-row .ct { color:var(--muted); font-size:12px; white-space:nowrap; }
+  .badge-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
+  .badge { border-radius:10px; padding:14px 10px; text-align:center; border:1px solid #e8d5bf; background:var(--surface); }
+  .badge .ico { font-size:30px; line-height:1.2; }
+  .badge .bn { font-size:13px; font-weight:700; margin-top:4px; }
+  .badge .bd { font-size:11px; color:var(--muted); margin-top:2px; }
+  .badge.locked { opacity:0.45; filter:grayscale(1); }
+  .badge.unlocked { border-color:var(--accent); background:#fff3e6; }
   .setlist-content-wrap { display:none; }
   .setlist-info-bar { color:var(--muted); font-size:11px; margin-bottom:14px; padding:0 4px; }
 
@@ -337,6 +360,7 @@
     <button class="tab-btn active" id="tab-songs" onclick="setView('songs')">楽曲一覧</button>
     <button class="tab-btn" id="tab-setlists" onclick="setView('setlists')">ライブセトリ <span style="font-size:10px;opacity:0.7;" id="live-count"></span></button>
     <button class="tab-btn" id="tab-map" onclick="setView('map')">参戦マップ</button>
+    <button class="tab-btn" id="tab-stats" onclick="setView('stats')">統計・バッジ</button>
   </div>
   </div>
 </header>
@@ -353,6 +377,7 @@
 <main id="main-content"></main>
 <div id="setlist-wrap" style="max-width:900px;margin:0 auto;padding:20px;display:none;"></div>
 <div id="map-wrap" style="max-width:900px;margin:0 auto;padding:20px;display:none;"></div>
+<div id="stats-wrap" style="max-width:900px;margin:0 auto;padding:20px;display:none;"></div>
 <div id="no-results">該当する曲が見つかりません</div>
 
 <script>
@@ -905,13 +930,16 @@ function setView(v) {
   document.getElementById('tab-songs').classList.toggle('active', v === 'songs');
   document.getElementById('tab-setlists').classList.toggle('active', v === 'setlists');
   document.getElementById('tab-map').classList.toggle('active', v === 'map');
+  document.getElementById('tab-stats').classList.toggle('active', v === 'stats');
   document.getElementById('main-content').style.display   = (v === 'songs') ? '' : 'none';
   document.getElementById('no-results').style.display     = 'none';
   document.getElementById('filter-btns').style.display    = (v === 'songs') ? '' : 'none';
   document.getElementById('setlist-wrap').style.display   = (v === 'setlists') ? '' : 'none';
   document.getElementById('map-wrap').style.display       = (v === 'map') ? '' : 'none';
+  document.getElementById('stats-wrap').style.display     = (v === 'stats') ? '' : 'none';
   if (v === 'setlists') renderSetlists();
   if (v === 'map') renderMap();
+  if (v === 'stats') renderStats();
 }
 
 // ── 曲名→ID マッピング ────────────────────────────────
@@ -1340,6 +1368,106 @@ let selectedPref = null;
 function prefOf(live){
   const m = /\(([^()]+)\)\s*$/.exec(live.venue || '');
   return (m && PREF_PATHS[m[1]]) ? m[1] : null;
+}
+
+
+// ── STATS / BADGES ────────────────────────────────────
+function renderStats(){
+  const wrap = document.getElementById('stats-wrap');
+  const attended = livesData.filter(l => attendedSet.has(l.id));
+  const prefs = new Set(attended.map(prefOf).filter(Boolean));
+  const years = attended.map(l => parseInt(l.date.slice(0,4),10));
+  const yearSet = new Set(years);
+  const eras = new Set(years.map(y => Math.floor(y/10)*10));
+  const toursAttended = new Set(attended.map(l => l.tour || '単発公演・その他'));
+
+  // 聴いた曲（グループ単位）
+  const seenTotal=new Set(), seenChecked=new Set();
+  let totalSongs=0, heardSongs=0;
+  sections.forEach(sec=>sec.songs.forEach(song=>{
+    const key = song.group || song.id;
+    if(!seenTotal.has(key)){ seenTotal.add(key); totalSongs++; }
+    if(checkedSet.has(song.id) && !seenChecked.has(key)){ seenChecked.add(key); heardSongs++; }
+  }));
+
+  // 全公演での演奏回数（曲名正規化）
+  const playCount = new Map(); const displayName = new Map();
+  livesData.forEach(l => {
+    new Set(l.setlist.map(norm)).forEach(n => playCount.set(n,(playCount.get(n)||0)+1));
+    l.setlist.forEach(name => { if(!displayName.has(norm(name))) displayName.set(norm(name), name); });
+  });
+  // 参戦公演で聴いた回数ランキング
+  const heardCount = new Map();
+  attended.forEach(l => new Set(l.setlist.map(norm)).forEach(n =>
+    heardCount.set(n,(heardCount.get(n)||0)+1)));
+  const ranking = [...heardCount.entries()].sort((a,b)=>b[1]-a[1]).slice(0,10);
+  // レア曲（全公演で5回以下しか演奏されていないのに聴いた）
+  const rare = [...heardCount.keys()]
+    .filter(n => (playCount.get(n)||0) <= 5)
+    .sort((a,b)=>playCount.get(a)-playCount.get(b)).slice(0,10);
+  // 年別参戦数
+  const byYear = new Map();
+  years.forEach(y => byYear.set(y,(byYear.get(y)||0)+1));
+  const yearList = [...byYear.entries()].sort((a,b)=>a[0]-b[0]);
+  const maxYear = Math.max(1, ...yearList.map(e=>e[1]));
+  // 同一ツアー最多参戦
+  const byTour = new Map();
+  attended.forEach(l => { const t=l.tour||'単発公演・その他'; byTour.set(t,(byTour.get(t)||0)+1); });
+  const maxTour = Math.max(0, ...byTour.values());
+  const newYearEve = attended.some(l => l.date.slice(5) === '12-31');
+  // 連続参戦年数
+  let streak=0, cur=0, prev=null;
+  [...yearSet].sort((a,b)=>a-b).forEach(y=>{
+    cur = (prev!==null && y===prev+1) ? cur+1 : 1;
+    streak = Math.max(streak,cur); prev=y;
+  });
+
+  const badges = [
+    ['🎤','初参戦','ライブに1回参戦', attended.length, 1],
+    ['🔥','参戦10回','10公演参戦', attended.length, 10],
+    ['🌋','参戦30回','30公演参戦', attended.length, 30],
+    ['👑','参戦50回','50公演参戦', attended.length, 50],
+    ['🏆','参戦100回','100公演参戦', attended.length, 100],
+    ['🗾','遠征10県','10都道府県で参戦', prefs.size, 10],
+    ['🧭','日本半分','24都道府県で参戦', prefs.size, 24],
+    ['🇯🇵','全国制覇','47都道府県で参戦', prefs.size, 47],
+    ['🎵','50曲聴いた','チェック50曲', heardSongs, 50],
+    ['🎶','100曲聴いた','チェック100曲', heardSongs, 100],
+    ['💿','200曲聴いた','チェック200曲', heardSongs, 200],
+    ['🌟','全曲制覇','全曲チェック', heardSongs, totalSongs],
+    ['💎','レア曲ハンター','演奏5回以下の曲を聴いた', rare.length, 1],
+    ['🎆','年越し参戦','12/31の公演に参戦', newYearEve?1:0, 1],
+    ['🚌','ツアー追っかけ','同一ツアー5公演参戦', maxTour, 5],
+    ['📅','5年連続参戦','5年連続で参戦', streak, 5],
+    ['🕰️','年代をまたぐ','3つの年代で参戦', eras.size, 3],
+  ];
+  const unlocked = badges.filter(b=>b[3]>=b[4]).length;
+
+  wrap.innerHTML = `
+    <div class="stats-cards">
+      <div class="stats-card"><div class="num">${attended.length}</div><div class="lbl">参戦公演</div></div>
+      <div class="stats-card"><div class="num">${heardSongs}<span style="font-size:16px;color:var(--muted)">/${totalSongs}</span></div><div class="lbl">聴いた曲（${totalSongs?Math.round(heardSongs/totalSongs*100):0}%）</div></div>
+      <div class="stats-card"><div class="num">${prefs.size}<span style="font-size:16px;color:var(--muted)">/47</span></div><div class="lbl">参戦都道府県</div></div>
+      <div class="stats-card"><div class="num">${toursAttended.size}</div><div class="lbl">参戦ツアー数</div></div>
+      <div class="stats-card"><div class="num">${unlocked}<span style="font-size:16px;color:var(--muted)">/${badges.length}</span></div><div class="lbl">実績バッジ</div></div>
+    </div>
+    ${attended.length===0 ? '<div style="text-align:center;color:var(--muted);padding:20px;font-size:14px;">ライブセトリタブで「参戦した」を付けると、ここに統計とバッジが育ちます</div>' : ''}
+    ${yearList.length ? `<div class="stats-h">年別参戦数</div>
+    <div class="year-chart">${yearList.map(([y,n])=>`
+      <div class="year-bar-wrap"><div class="year-bar-n">${n}</div>
+      <div class="year-bar" style="height:${Math.max(4, n/maxYear*70)}px"></div>
+      <div class="year-bar-y">${y}</div></div>`).join('')}</div>` : ''}
+    ${ranking.length ? `<div class="stats-h">参戦公演でよく聴いた曲 TOP10</div>` +
+      ranking.map(([n,c],i)=>`<div class="rank-row"><span class="rk">${i+1}</span><span class="nm">${displayName.get(n)||n}</span><span class="ct">${c} 回</span></div>`).join('') : ''}
+    ${rare.length ? `<div class="stats-h">聴いたレア曲（全${livesData.length}公演で5回以下）</div>` +
+      rare.map(n=>`<div class="rank-row"><span class="rk">💎</span><span class="nm">${displayName.get(n)||n}</span><span class="ct">演奏 ${playCount.get(n)} 回</span></div>`).join('') : ''}
+    <div class="stats-h">実績バッジ（${unlocked}/${badges.length}）</div>
+    <div class="badge-grid">${badges.map(([ico,name,desc,cur2,goal])=>{
+      const ok = cur2>=goal;
+      return `<div class="badge ${ok?'unlocked':'locked'}"><div class="ico">${ico}</div>
+        <div class="bn">${name}</div><div class="bd">${desc}</div>
+        <div class="bd">${ok?'達成！':`${Math.min(cur2,goal)} / ${goal}`}</div></div>`;
+    }).join('')}</div>`;
 }
 
 function renderMap(){
