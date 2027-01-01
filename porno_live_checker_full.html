@@ -1670,9 +1670,20 @@ function renderMap(){
 <script type="module" src="firebase-sync.js"></script>
 
 <script>
-window.addEventListener('scroll', () => {
-  document.querySelector('header').classList.toggle('compact', window.scrollY > 140);
-}, { passive: true });
+(function(){
+  const header = document.querySelector('header');
+  let compact = false, ticking = false;
+  window.addEventListener('scroll', () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      ticking = false;
+      const y = window.scrollY;
+      if (!compact && y > 260) { compact = true; header.classList.add('compact'); }
+      else if (compact && y < 40) { compact = false; header.classList.remove('compact'); }
+    });
+  }, { passive: true });
+})();
 </script>
 </body>
 </html>
