@@ -333,6 +333,7 @@
   .badge .ico { font-size:30px; line-height:1.2; }
   .badge .bn { font-size:13px; font-weight:700; margin-top:4px; }
   .badge .bd { font-size:11px; color:var(--muted); margin-top:2px; }
+  .badge img.art { width:72px; height:72px; border-radius:8px; object-fit:cover; }
   .badge.locked { opacity:0.45; filter:grayscale(1); }
   .badge.unlocked { border-color:var(--accent); background:#fff3e6; }
   .setlist-content-wrap { display:none; }
@@ -1445,13 +1446,25 @@ function renderStats(){
   ];
   const unlocked = badges.filter(b=>b[3]>=b[4]).length;
 
+
+  // アルバム称号バッジ（ジャケット画像はiTunesより）
+  const ALBUM_ART = {"ロマンチスト・エゴイスト": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/f6/fe/e9/f6fee953-bb33-b940-b908-df1fdb61629f/jacket_SRCL04768B00Z_550.jpg/200x200bb.jpg", "foo?": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/a5/22/fa/a522fab6-265c-ec7a-2d93-9dd4da92878e/jacket_SRCL05039B00Z_550.jpg/200x200bb.jpg", "雲をも掴む民": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/52/d1/bf/52d1bfb7-4e64-78ce-4c8a-71cf38eeea81/jacket_SRCL05325B00Z_550.jpg/200x200bb.jpg", "WORLDILLIA": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/59/48/1d/59481d79-b618-e33b-afb4-e3e29b3f5f97/jacket_SRCL05499B00Z_550.jpg/200x200bb.jpg", "THUMPχ": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/10/a2/81/10a28150-24fc-362b-f2cd-367452ef267b/jacket_SECL00179B00Z_550.jpg/200x200bb.jpg", "m-CABI": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/c0/a9/4e/c0a94e9f-ce9d-f552-7666-ff634a3f34fc/jacket_SECL00458B00Z_550.jpg/200x200bb.jpg", "ポルノグラフィティ": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/90/bf/b9/90bfb94f-b067-d6c5-0fe7-0c2d9b493a1f/jacket_SECL00531B00Z_550.jpg/200x200bb.jpg", "∠TRIGGER": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/a9/6d/52/a96d52e3-d703-4481-1a90-0c503802ac8d/jacket_SEXX00667B00Z_550.jpg/200x200bb.jpg", "PANORAMA PORNO": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/4f/a3/9a/4fa39a05-c094-6fc9-5586-8f60c72ebdf7/jacket_SECL01109B00Z_550.jpg/200x200bb.jpg", "RHINOCEROS": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/ca/f2/d4/caf2d458-2a14-4d47-ca09-c317d9d083a2/4547557040500.jpg/200x200bb.jpg", "BUTTERFLY EFFECT": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/ca/9f/55/ca9f5519-6873-5de4-6916-7f438871742e/jacket_SECL02241B00Z_550.jpg/200x200bb.jpg", "暁": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/a4/ea/14/a4ea143c-caea-66cc-0dc6-0c6fca3d59a8/4547366576412.jpg/200x200bb.jpg", "種": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/71/30/32/71303292-2ddc-c8fa-0171-2b0f7d5684e7/4547366803594.jpg/200x200bb.jpg"};
+  const albumBadges = sections
+    .filter(sec => Object.keys(ALBUM_ART).some(k => sec.title.includes('「'+k+'」')))
+    .map(sec => {
+      const name = Object.keys(ALBUM_ART).find(k => sec.title.includes('「'+k+'」'));
+      const done = sec.songs.filter(song => checkedSet.has(song.id)).length;
+      return { name, img: ALBUM_ART[name], done, total: sec.songs.length };
+    });
+  const albumUnlocked = albumBadges.filter(b => b.done >= b.total).length;
+
   wrap.innerHTML = `
     <div class="stats-cards">
       <div class="stats-card"><div class="num">${attended.length}</div><div class="lbl">参戦公演</div></div>
       <div class="stats-card"><div class="num">${heardSongs}<span style="font-size:16px;color:var(--muted)">/${totalSongs}</span></div><div class="lbl">聴いた曲（${totalSongs?Math.round(heardSongs/totalSongs*100):0}%）</div></div>
       <div class="stats-card"><div class="num">${prefs.size}<span style="font-size:16px;color:var(--muted)">/47</span></div><div class="lbl">参戦都道府県</div></div>
       <div class="stats-card"><div class="num">${toursAttended.size}</div><div class="lbl">参戦ツアー数</div></div>
-      <div class="stats-card"><div class="num">${unlocked}<span style="font-size:16px;color:var(--muted)">/${badges.length}</span></div><div class="lbl">実績バッジ</div></div>
+      <div class="stats-card"><div class="num">${unlocked+albumUnlocked}<span style="font-size:16px;color:var(--muted)">/${badges.length+albumBadges.length}</span></div><div class="lbl">実績バッジ</div></div>
     </div>
     ${attended.length===0 ? '<div style="text-align:center;color:var(--muted);padding:20px;font-size:14px;">ライブセトリタブで「参戦した」を付けると、ここに統計とバッジが育ちます</div>' : ''}
     ${yearList.length ? `<div class="stats-h">年別参戦数</div>
@@ -1469,6 +1482,15 @@ function renderStats(){
       return `<div class="badge ${ok?'unlocked':'locked'}"><div class="ico">${ico}</div>
         <div class="bn">${name}</div><div class="bd">${desc}</div>
         <div class="bd">${ok?'達成！':`${Math.min(cur2,goal)} / ${goal}`}</div></div>`;
+    }).join('')}</div>
+    <div class="stats-h">アルバム称号（${albumUnlocked}/${albumBadges.length}）</div>
+    <div class="badge-grid">${albumBadges.map(b=>{
+      const ok = b.done >= b.total;
+      return `<div class="badge ${ok?'unlocked':'locked'}">
+        <img class="art" src="${b.img}" alt="${b.name}" loading="lazy">
+        <div class="bn">「${b.name}」制覇</div>
+        <div class="bd">全${b.total}曲をライブで聴いた</div>
+        <div class="bd">${ok?'達成！':`${b.done} / ${b.total}`}</div></div>`;
     }).join('')}</div>`;
 }
 
