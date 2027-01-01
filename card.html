@@ -53,7 +53,7 @@ h2 { font-size:15px; margin:28px 0 10px;}
 <div class="badges" id="c-badges"></div>
 </div>
 <span id="auth-area"></span>
-<h2>行ったツアーをタップ</h2>
+<h2>ツアーを開いて、行った公演をタップ</h2>
   <input id="tour-search" type="search" placeholder="ツアー名・年で検索（例: 2019、水）" style="width:100%;padding:12px 14px;border:1px solid #e8d5bf;border-radius:12px;font-size:14px;margin-bottom:10px;background:#fff">
   <div style="display:flex;gap:8px;margin-bottom:12px">
     <button class="auth-btn" data-era="all">すべて</button>
@@ -167,26 +167,35 @@ const onCount = lives.filter(l => attendedSet.has(l.id)).length;
 const div = document.createElement('div');
 div.className = 'tour' + (onCount === lives.length? ' on': onCount > 0? ' partial': '');
 div.innerHTML = `<div class="box">${onCount > 0? '✓': ''}</div><div class="name">${name}</div><div class="cnt">${lives[0].date.slice(0,4)} ・ ${onCount}/${lives.length}公演</div>`;
-div.onclick = () => {
-const turnOn = onCount < lives.length;
-if (turnOn && lives.length >= 10 &&!confirm(lives.length + '公演すべてを参戦済みにしますか？')) return;
-lives.forEach(live => {
-if (turnOn) {
-attendedSet.add(live.id);
-live.setlist.forEach(songName => {
-const ids = nameToIds[norm(songName)];
-if (!ids) return;
-ids.forEach(id => {
-checkedSet.add(id);
-const gk = idToGroup[id];
-if (gk && groupMap[gk]) groupMap[gk].forEach(t => checkedSet.add(t));
+const detail = document.createElement('div');
+detail.style.cssText = 'display:none;margin:-4px 0 8px 12px';
+[...lives].sort((a,b)=>a.date.localeCompare(b.date)).forEach(live => {
+  const row = document.createElement('div');
+  const on = attendedSet.has(live.id);
+  row.className = 'tour' + (on ? ' on' : '');
+  row.style.cssText = 'padding:10px 13px;margin-bottom:6px';
+  row.innerHTML = `<div class="box">${on ? '✓' : ''}</div><div class="name" style="font-size:13px">${live.date} ${live.venue || ''}</div>`;
+  row.onclick = () => {
+    if (attendedSet.has(live.id)) { attendedSet.delete(live.id); }
+    else {
+      attendedSet.add(live.id);
+      live.setlist.forEach(songName => {
+        const ids = nameToIds[norm(songName)];
+        if (!ids) return;
+        ids.forEach(id => {
+          checkedSet.add(id);
+          const gk = idToGroup[id];
+          if (gk && groupMap[gk]) groupMap[gk].forEach(t => checkedSet.add(t));
+        });
+      });
+    }
+    saveAll(); render();
+  };
+  detail.appendChild(row);
 });
-});
-} else { attendedSet.delete(live.id);}
-});
-saveAll(); render();
-};
+div.onclick = () => { detail.style.display = detail.style.display === 'none' ? 'block' : 'none'; };
 wrap.appendChild(div);
+wrap.appendChild(detail);
 });
 }
 
