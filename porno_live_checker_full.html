@@ -356,6 +356,13 @@
     .rank-row { font-size: 12px; padding: 7px 9px; }
     .badge-grid { grid-template-columns: repeat(auto-fill,minmax(105px,1fr)); }
   }
+
+  header { transition: padding 0.2s; }
+  header.compact { padding: 8px 14px 8px; }
+  header.compact .subtitle, header.compact .intro, header.compact .stats-bar { display: none; }
+  header.compact h1 { font-size: 20px; }
+  header.compact .tab-bar { margin-top: 6px; flex-wrap: nowrap; }
+  header.compact .tab-btn { flex: 1 1 auto; font-size: 11px; padding: 6px 4px; white-space: nowrap; }
   .setlist-content-wrap { display:none; }
   .setlist-info-bar { color:var(--muted); font-size:11px; margin-bottom:14px; padding:0 4px; }
 
@@ -1661,5 +1668,11 @@ function renderMap(){
 </script>
 <script src="firebase-config.js"></script>
 <script type="module" src="firebase-sync.js"></script>
+
+<script>
+window.addEventListener('scroll', () => {
+  document.querySelector('header').classList.toggle('compact', window.scrollY > 140);
+}, { passive: true });
+</script>
 </body>
 </html>
