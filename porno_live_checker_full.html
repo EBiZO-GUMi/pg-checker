@@ -286,6 +286,31 @@
   .setlist-song-item.checked .song-check-box { background:var(--checked-border); border-color:var(--checked-border); }
   .setlist-song-item.no-match .song-check-box { opacity:0.3; }
 
+
+  /* ── ERA / YEAR (年代・年) ── */
+  .era-block { margin-bottom:14px; }
+  .era-header {
+    display:flex; align-items:center; gap:10px; cursor:pointer; user-select:none;
+    padding:10px 14px; border-radius:8px; color:#fff;
+    background:linear-gradient(90deg, var(--accent), var(--accent2));
+  }
+  .era-header .era-toggle { font-size:11px; transition:transform 0.2s; }
+  .era-header.open .era-toggle { transform:rotate(90deg); }
+  .era-name { font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:0.08em; flex:1; }
+  .era-count { font-size:11px; opacity:0.9; }
+  .era-body { padding:10px 0 2px 10px; border-left:3px solid var(--surface2); margin-left:8px; }
+  .year-block { margin-bottom:8px; }
+  .year-header {
+    display:flex; align-items:center; gap:8px; cursor:pointer; user-select:none;
+    padding:7px 12px; border-radius:6px; background:var(--surface);
+    border:1px solid #e8d5bf;
+  }
+  .year-header:hover { border-color:var(--accent); }
+  .year-header .year-toggle { font-size:10px; color:var(--muted); transition:transform 0.2s; }
+  .year-header.open .year-toggle { transform:rotate(90deg); }
+  .year-name { font-family:'Bebas Neue',sans-serif; font-size:18px; color:var(--gold); letter-spacing:0.06em; flex:1; }
+  .year-count { font-size:11px; color:var(--muted); }
+  .year-body { padding:8px 0 2px 10px; }
   .setlist-content-wrap { display:none; }
   .setlist-info-bar { color:var(--muted); font-size:11px; margin-bottom:14px; padding:0 4px; }
 
@@ -908,6 +933,11 @@ function findSongIds(name) {
 // ── OPEN STATE ────────────────────────────────────────
 const openTours = new Set();
 const openLives = new Set();
+const openEras = new Set();
+const openYears = new Set();
+let eraInitDone = false;
+
+function eraOf(year){ return Math.floor(year/10)*10; }
 
 // ── SETLIST RENDER ────────────────────────────────────
 function renderSetlists() {
@@ -915,31 +945,36 @@ function renderSetlists() {
   const wrap = document.getElementById('setlist-wrap');
   wrap.innerHTML = '';
 
-  // ツアーごとにグループ化
-  const tourMap = new Map();
-  livesData.forEach(live => {
-    const key = live.tour || '単発公演・その他';
-    if (!tourMap.has(key)) tourMap.set(key, []);
-    tourMap.get(key).push(live);
-  });
-
-  // 検索フィルタ
+  // 年代 → 年 → ツアー の階層にグループ化（新しい順）
+  const sorted = [...livesData].sort((a,b)=> b.date.localeCompare(a.date));
+  if (!eraInitDone && sorted.length) {
+    const y = parseInt(sorted[0].date.slice(0,4),10);
+    openEras.add(eraOf(y)); openYears.add(y);
+    eraInitDone = true;
+  }
+  const eras = new Map(); // era -> Map(year -> Map(tour -> lives))
   let totalLives = 0;
-  const filteredTourMap = new Map();
-  tourMap.forEach((lives, tourName) => {
-    const matched = q ? lives.filter(l =>
-      l.setlist.some(s => s.toLowerCase().includes(q)) ||
-      l.venue.toLowerCase().includes(q) ||
-      tourName.toLowerCase().includes(q) ||
-      l.date.includes(q)
-    ) : lives;
-    if (matched.length > 0) {
-      filteredTourMap.set(tourName, matched);
-      totalLives += matched.length;
+  sorted.forEach(live => {
+    const year = parseInt(live.date.slice(0,4),10);
+    const tourName = live.tour || '単発公演・その他';
+    if (q) {
+      const hit = live.setlist.some(s2 => s2.toLowerCase().includes(q)) ||
+        live.venue.toLowerCase().includes(q) ||
+        tourName.toLowerCase().includes(q) ||
+        live.date.includes(q) || String(year) === q;
+      if (!hit) return;
     }
+    totalLives++;
+    const era = eraOf(year);
+    if (!eras.has(era)) eras.set(era, new Map());
+    const years = eras.get(era);
+    if (!years.has(year)) years.set(year, new Map());
+    const tours = years.get(year);
+    if (!tours.has(tourName)) tours.set(tourName, []);
+    tours.get(tourName).push(live);
   });
 
-  if (filteredTourMap.size === 0) {
+  if (totalLives === 0) {
     wrap.innerHTML = '<div style="text-align:center;color:var(--muted);padding:40px;font-size:14px;">該当するライブが見つかりません</div>';
     return;
   }
@@ -948,15 +983,69 @@ function renderSetlists() {
   infoBar.className = 'setlist-info-bar';
   infoBar.textContent = q
     ? `"${q}" を含む公演: ${totalLives} 件`
-    : `${filteredTourMap.size} ツアー / ${totalLives} 公演`;
+    : `${totalLives} 公演（年代・年・ツアーをタップで開閉）`;
   wrap.appendChild(infoBar);
 
-  filteredTourMap.forEach((lives, tourName) => {
-    wrap.appendChild(buildTourCard(tourName, lives, q));
+  eras.forEach((years, era) => {
+    let eraCount = 0, eraAttended = 0;
+    years.forEach(tours => tours.forEach(lives => lives.forEach(l => {
+      eraCount++; if (attendedSet.has(l.id)) eraAttended++;
+    })));
+    const eraOpen = q ? true : openEras.has(era);
+
+    const block = document.createElement('div');
+    block.className = 'era-block';
+    const hdr = document.createElement('div');
+    hdr.className = 'era-header' + (eraOpen ? ' open' : '');
+    hdr.innerHTML = `<span class="era-toggle">▶</span>
+      <span class="era-name">${era}s</span>
+      <span class="era-count">${eraCount} 公演${eraAttended ? ` / 🎤 ${eraAttended}` : ''}</span>`;
+    const body = document.createElement('div');
+    body.className = 'era-body';
+    body.style.display = eraOpen ? '' : 'none';
+    hdr.onclick = () => {
+      const opened = !hdr.classList.contains('open');
+      hdr.classList.toggle('open', opened);
+      body.style.display = opened ? '' : 'none';
+      if (opened) openEras.add(era); else openEras.delete(era);
+    };
+
+    years.forEach((tours, year) => {
+      let yearCount = 0, yearAttended = 0;
+      tours.forEach(lives => lives.forEach(l => {
+        yearCount++; if (attendedSet.has(l.id)) yearAttended++;
+      }));
+      const yearOpen = q ? true : openYears.has(year);
+      const yBlock = document.createElement('div');
+      yBlock.className = 'year-block';
+      const yHdr = document.createElement('div');
+      yHdr.className = 'year-header' + (yearOpen ? ' open' : '');
+      yHdr.innerHTML = `<span class="year-toggle">▶</span>
+        <span class="year-name">${year}</span>
+        <span class="year-count">${yearCount} 公演${yearAttended ? ` / 🎤 ${yearAttended}` : ''}</span>`;
+      const yBody = document.createElement('div');
+      yBody.className = 'year-body';
+      yBody.style.display = yearOpen ? '' : 'none';
+      yHdr.onclick = () => {
+        const opened = !yHdr.classList.contains('open');
+        yHdr.classList.toggle('open', opened);
+        yBody.style.display = opened ? '' : 'none';
+        if (opened) openYears.add(year); else openYears.delete(year);
+      };
+      tours.forEach((lives, tourName) => {
+        yBody.appendChild(buildTourCard(tourName, lives, q, year + '|' + tourName));
+      });
+      yBlock.appendChild(yHdr); yBlock.appendChild(yBody);
+      body.appendChild(yBlock);
+    });
+
+    block.appendChild(hdr); block.appendChild(body);
+    wrap.appendChild(block);
   });
 }
 
-function buildTourCard(tourName, lives, q) {
+function buildTourCard(tourName, lives, q, key) {
+  key = key || tourName;
   const card = document.createElement('div');
   card.className = 'tour-card';
 
@@ -972,7 +1061,7 @@ function buildTourCard(tourName, lives, q) {
   });
 
   // ヘッダー
-  const isOpen = openTours.has(tourName);
+  const isOpen = q ? true : openTours.has(key);
   const hdr = document.createElement('div');
   hdr.className = 'tour-header' + (isOpen ? ' open' : '');
   hdr.innerHTML = `
@@ -997,7 +1086,7 @@ function buildTourCard(tourName, lives, q) {
     const opened = !hdr.classList.contains('open');
     hdr.classList.toggle('open', opened);
     body.style.display = opened ? '' : 'none';
-    if (opened) openTours.add(tourName); else openTours.delete(tourName);
+    if (opened) openTours.add(key); else openTours.delete(key);
   };
 
   card.appendChild(hdr);
