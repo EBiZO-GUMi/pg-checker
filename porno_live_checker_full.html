@@ -1440,8 +1440,10 @@ function renderStats(){
   });
   // 参戦公演で聴いた回数ランキング
   const heardCount = new Map();
-  attended.forEach(l => new Set(l.setlist.map(norm)).forEach(n =>
-    heardCount.set(n,(heardCount.get(n)||0)+1)));
+  attended.forEach(l => new Set(l.setlist.map(norm)).forEach(n => {
+    if (!nameToIds[n]) return; // ポルノグラフィティの楽曲リストにある曲だけ（カバー・他アーティスト曲を除く）
+    heardCount.set(n,(heardCount.get(n)||0)+1);
+  }));
   const ranking = [...heardCount.entries()].sort((a,b)=>b[1]-a[1]).slice(0,10);
   // レア曲（全公演で5回以下しか演奏されていないのに聴いた）
   const rare = [...heardCount.keys()]
