@@ -55,7 +55,8 @@ h2 { font-size:15px; margin:28px 0 10px;}
 <span id="auth-area"></span>
 <h2>行ったツアーをタップ</h2>
 <div id="tours"></div>
-<a class="share" id="share" href="#" target="_blank" rel="noopener">𝕏 にカードを投稿する</a>
+<button class="share" id="save-img" style="width:100%;border:none;cursor:pointer;background:#f08300">カード画像を保存する</button>
+  <a class="share" id="share" href="#" target="_blank" rel="noopener">𝕏 にカードを投稿する</a>
 <p class="note">公演単位の細かい記録は<a href="./porno_live_checker_full.html">フル版チェッカー</a>で。<br>データはフル版と共通です。</p>
 </div>
 <script src="./firebase-config.js"></script>
@@ -172,6 +173,49 @@ saveAll(); render();
 wrap.appendChild(div);
 });
 }
+
+function saveCardImage(){
+  const st = stats();
+  const span = st.years.length ? Math.max(...st.years) - Math.min(...st.years) + 1 : 0;
+  const pct = st.total ? Math.round(st.heard / st.total * 100) : 0;
+  const W = 1200, H = 630;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const c = cv.getContext('2d');
+  const g = c.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, '#f08300'); g.addColorStop(0.55, '#e85d04'); g.addColorStop(1, '#7e57c2');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  c.fillStyle = '#fff';
+  const F = "'Hiragino Kaku Gothic ProN','Yu Gothic','Noto Sans JP',sans-serif";
+  c.font = `700 30px ${F}`; c.globalAlpha = 0.9;
+  c.fillText('PORNO GRAFFITTI LIVE CHECKER', 64, 84);
+  c.globalAlpha = 1;
+  c.font = `900 84px ${F}`;
+  c.fillText(mainTitle(st), 64, 196);
+  c.font = `400 30px ${F}`; c.globalAlpha = 0.9;
+  c.fillText('現在の称号' + (span ? ` ・ 参戦歴 ${span}年` : ''), 64, 246);
+  c.globalAlpha = 1;
+  const nums = [[String(st.attended.length), '参戦公演'], [String(st.heard), '聴いた曲'], [`${st.prefs.size}/47`, '都道府県']];
+  nums.forEach(([v, l], i) => {
+    const x = 64 + i * 360;
+    c.font = `900 110px ${F}`; c.fillText(v, x, 420);
+    c.font = `400 28px ${F}`; c.globalAlpha = 0.9; c.fillText(l, x, 466); c.globalAlpha = 1;
+  });
+  c.fillStyle = 'rgba(255,255,255,0.3)';
+  c.beginPath(); c.roundRect(64, 510, W - 128, 18, 9); c.fill();
+  c.fillStyle = '#fff';
+  c.beginPath(); c.roundRect(64, 510, (W - 128) * pct / 100, 18, 9); c.fill();
+  c.font = `400 28px ${F}`;
+  c.fillText(`全曲制覇まで ${pct}%（${st.heard}/${st.total}曲）`, 64, 576);
+  cv.toBlob(b => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(b);
+    a.download = 'rabappa-card.png';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }, 'image/png');
+}
+document.getElementById('save-img').onclick = saveCardImage;
+
 loadData().then(render).catch(e => { document.getElementById('c-title').textContent = '読み込み失敗'; console.error(e);});
 </script>
 <script src="./firebase-sync.js"></script>
