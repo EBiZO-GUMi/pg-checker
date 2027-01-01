@@ -1,4 +1,4 @@
-// Googleアカウント（Firebase Auth）でログインし、チェック状態を
+// X（Twitter）アカウント（Firebase Auth）でログインし、チェック状態を
 // Firestore の users/{uid} ドキュメントに保存する。
 //
 // - firebase-config.js が未設定なら何もしない（localStorage のみで動作）
@@ -21,7 +21,7 @@ async function init() {
     'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'
   );
   const {
-    getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect,
+    getAuth, TwitterAuthProvider, signInWithPopup, signInWithRedirect,
     signOut, onAuthStateChanged
   } = await import(
     'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js'
@@ -33,7 +33,7 @@ async function init() {
   const app = initializeApp(cfg);
   const auth = getAuth(app);
   const db = getFirestore(app);
-  const provider = new GoogleAuthProvider();
+  const provider = new TwitterAuthProvider();
 
   let currentUser = null;
   let saveTimer = null;
@@ -73,7 +73,7 @@ async function init() {
     } else {
       const btn = document.createElement('button');
       btn.className = 'auth-btn';
-      btn.textContent = 'Googleでログインして保存';
+      btn.textContent = 'Xでログインして保存';
       btn.onclick = async () => {
         try {
           await signInWithPopup(auth, provider);

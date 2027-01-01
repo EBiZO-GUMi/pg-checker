@@ -8,7 +8,7 @@ https://ebizo-gumi.github.io/pg-checker/porno_live_checker_full.html
 - 本体は `porno_live_checker_full.html` 1枚。楽曲リスト（`sections`）と
   ライブセトリ（`livesData`）はHTML内に埋め込まれている。
 - チェック状態は localStorage（キー `pg_live_v4`）に保存される。
-  Firebase を設定すると Google ログインでクラウド保存もできる（後述）。
+  Firebase を設定すると X（Twitter）ログインでクラウド保存もできる（後述）。
 
 ## データ自動更新
 
@@ -41,10 +41,10 @@ python3 scripts/update_data.py --dry-run   # 差分表示のみ
 python3 scripts/update_data.py             # 実際にHTMLを更新
 ```
 
-## Googleログイン保存（Firebase）
+## Xログイン保存（Firebase）
 
 未設定でも localStorage のみで完全動作する。設定するとヘッダーに
-「Googleでログインして保存」ボタンが出て、チェック状態が
+「Xでログインして保存」ボタンが出て、チェック状態が
 Firestore の `users/{uid}` に保存され、端末間で同期される。
 ログイン時はクラウドとローカルのチェックを和集合でマージする
 （そのため、片方の端末でリセットしても、もう片方に残っていると復活する）。
@@ -52,9 +52,15 @@ Firestore の `users/{uid}` に保存され、端末間で同期される。
 ### セットアップ手順（1回だけ）
 
 1. https://console.firebase.google.com/ でプロジェクトを作成（無料の Spark プランで十分）。
-2. 「Authentication」→「始める」→ ログイン方法で **Google** を有効化。
-3. 「Firestore Database」→「データベースの作成」（本番モード、ロケーションは asia-northeast1 推奨）。
-4. Firestore の「ルール」タブに以下を貼って公開する（本人のみ読み書き可）:
+2. X Developer Portal（https://developer.x.com/）でアプリを作成し、
+   API Key と API Key Secret を取得する。アプリの User authentication settings で
+   OAuth 1.0a を有効化し、Callback URI に
+   `https://<FirebaseプロジェクトID>.firebaseapp.com/__/auth/handler` を登録する
+   （プロジェクトIDは手順1で作成したもの）。
+3. Firebase の「Authentication」→「始める」→ ログイン方法で **Twitter** を有効化し、
+   手順2の API Key / API Key Secret を登録する。
+4. 「Firestore Database」→「データベースの作成」（本番モード、ロケーションは asia-northeast1 推奨）。
+5. Firestore の「ルール」タブに以下を貼って公開する（本人のみ読み書き可）:
 
    ```
    rules_version = '2';
@@ -67,9 +73,9 @@ Firestore の `users/{uid}` に保存され、端末間で同期される。
    }
    ```
 
-5. 「プロジェクトの設定」→「マイアプリ」→ ウェブアプリ（`</>`）を追加し、
+6. 「プロジェクトの設定」→「マイアプリ」→ ウェブアプリ（`</>`）を追加し、
    表示される `firebaseConfig` を `firebase-config.js` に貼る。
-6. Authentication の「設定」→「承認済みドメイン」に
+7. Authentication の「設定」→「承認済みドメイン」に
    `ebizo-gumi.github.io` を追加する。
 
 `firebase-config.js` の apiKey は公開されても問題ない識別子で、
