@@ -54,6 +54,14 @@ h2 { font-size:15px; margin:28px 0 10px;}
 </div>
 <span id="auth-area"></span>
 <h2>行ったツアーをタップ</h2>
+  <input id="tour-search" type="search" placeholder="ツアー名・年で検索（例: 2019、水）" style="width:100%;padding:12px 14px;border:1px solid #e8d5bf;border-radius:12px;font-size:14px;margin-bottom:10px;background:#fff">
+  <div style="display:flex;gap:8px;margin-bottom:12px">
+    <button class="auth-btn" data-era="all">すべて</button>
+    <button class="auth-btn" data-era="2020">2020年代</button>
+    <button class="auth-btn" data-era="2010">2010年代</button>
+    <button class="auth-btn" data-era="2000">2000年代</button>
+    <button class="auth-btn" data-era="on">参戦済み</button>
+  </div>
 <div id="tours"></div>
 <button class="share" id="save-img" style="width:100%;border:none;cursor:pointer;background:#f08300">カード画像を保存する</button>
   <a class="share" id="share" href="#" target="_blank" rel="noopener">𝕏 にカードを投稿する</a>
@@ -137,6 +145,14 @@ const text = `ポルノグラフィティ ライブ聴いたチェッカー🎤\
 document.getElementById('share').href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent('https://ebizo-gumi.github.io/pg-checker/card.html');
 renderTours();
 }
+let tourQuery = '', tourEra = 'all';
+document.getElementById('tour-search').addEventListener('input', e => { tourQuery = e.target.value.trim(); renderTours(); });
+document.querySelectorAll('[data-era]').forEach(b => b.onclick = () => {
+  tourEra = b.dataset.era;
+  document.querySelectorAll('[data-era]').forEach(x => x.style.cssText = '');
+  b.style.cssText = 'background:#f08300;color:#fff;border-color:#f08300';
+  renderTours();
+});
 function renderTours(){
 const tours = new Map();
 [...livesData].sort((a,b) => b.date.localeCompare(a.date)).forEach(l => {
