@@ -370,6 +370,8 @@
     border: 1px solid #e8d5bf; border-radius: 8px; background: var(--surface);
     color: var(--muted); font-size: 13px; cursor: pointer;
   }
+  .bulk-attend-btn { font-size:10px; padding:3px 9px; border-radius:999px; border:1px solid var(--accent); background:none; color:var(--accent); cursor:pointer; white-space:nowrap; flex-shrink:0; }
+  .era-header .bulk-attend-btn { border-color:#fff; color:#fff; }
   .setlist-content-wrap { display:none; }
   .setlist-info-bar { color:var(--muted); font-size:11px; margin-bottom:14px; padding:0 4px; }
 
@@ -1127,7 +1129,9 @@ function renderSetlists() {
       yHdr.className = 'year-header' + (yearOpen ? ' open' : '');
       yHdr.innerHTML = `<span class="year-toggle">▶</span>
         <span class="year-name">${year}</span>
-        <span class="year-count">${yearCount} 公演${yearAttended ? ` / 🎤 ${yearAttended}` : ''}</span>`;
+        <span class="year-count">${yearCount} 公演${yearAttended ? ` / 🎤 ${yearAttended}` : ''}</span>
+        ${bulkBtnHTML([...tours.values()].flat())}`;
+      wireBulkBtn(yHdr, [...tours.values()].flat());
       const yBody = document.createElement('div');
       yBody.className = 'year-body';
       yBody.style.display = yearOpen ? '' : 'none';
@@ -1147,6 +1151,42 @@ function renderSetlists() {
     block.appendChild(hdr); block.appendChild(body);
     wrap.appendChild(block);
   });
+}
+
+
+function bulkAttend(lives, on){
+  lives.forEach(live => {
+    if (on) {
+      attendedSet.add(live.id);
+      live.setlist.forEach(name => {
+        const ids = findSongIds(name);
+        if (!ids) return;
+        ids.forEach(id => {
+          checkedSet.add(id);
+          const gk = idToGroup[id];
+          if (gk && groupMap[gk]) groupMap[gk].forEach(tid => checkedSet.add(tid));
+        });
+      });
+    } else {
+      attendedSet.delete(live.id);
+    }
+  });
+  saveAttended(); save(); updateStats(); render();
+  const y = window.scrollY; renderSetlists(); window.scrollTo(0, y);
+}
+function bulkBtnHTML(lives){
+  const allOn = lives.every(l => attendedSet.has(l.id));
+  return `<button class="bulk-attend-btn">${allOn ? '参戦を全解除' : '全部参戦した'}</button>`;
+}
+function wireBulkBtn(container, lives){
+  const btn = container.querySelector('.bulk-attend-btn');
+  if (!btn) return;
+  btn.onclick = e => {
+    e.stopPropagation();
+    const allOn = lives.every(l => attendedSet.has(l.id));
+    if (!allOn && lives.length >= 10 && !confirm(lives.length + '公演すべてを参戦済みにしますか？')) return;
+    bulkAttend(lives, !allOn);
+  };
 }
 
 function buildTourCard(tourName, lives, q, key) {
@@ -1176,7 +1216,9 @@ function buildTourCard(tourName, lives, q, key) {
     ${tourHeardNames.size > 0
       ? `<span class="tour-heard-badge">✓ ${tourHeardNames.size} 曲</span>`
       : ''}
+    ${bulkBtnHTML(lives)}
   `;
+  wireBulkBtn(hdr, lives);
 
   // ボディ
   const body = document.createElement('div');
