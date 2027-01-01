@@ -798,6 +798,9 @@ function toggleAttended(live, rerender){
       });
     });
     save(); updateStats(); render();
+    if(typeof currentView !== 'undefined' && currentView === 'setlists'){
+      const y = window.scrollY; renderSetlists(); window.scrollTo(0, y);
+    }
   }
   if(rerender) rerender();
   if(typeof currentView !== 'undefined' && currentView === 'map') renderMap();
