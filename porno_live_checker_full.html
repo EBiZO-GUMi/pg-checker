@@ -1484,6 +1484,16 @@ function renderStats(){
     ['🚌','ツアー追っかけ','同一ツアー5公演参戦', maxTour, 5],
     ['📅','5年連続参戦','5年連続で参戦', streak, 5],
     ['🕰️','年代をまたぐ','3つの年代で参戦', eras.size, 3],
+    ['⏳','参戦歴10年','初参戦から10年', years.length ? Math.max(...years)-Math.min(...years)+1 : 0, 10],
+    ['⌛','参戦歴20年','初参戦から20年', years.length ? Math.max(...years)-Math.min(...years)+1 : 0, 20],
+    ['🏛️','参戦歴25年','初参戦から25年', years.length ? Math.max(...years)-Math.min(...years)+1 : 0, 25],
+    ['🎂','デビュー期参戦','2000年以前の公演に参戦', years.some(y=>y<=2000)?1:0, 1],
+    ['🚀','参戦150回','150公演参戦', attended.length, 150],
+    ['🛸','参戦200回','200公演参戦', attended.length, 200],
+    ['🔁','10年連続参戦','10年連続で参戦', streak, 10],
+    ['🌈','4年代制覇','4つの年代で参戦', eras.size, 4],
+    ['🎼','250曲聴いた','チェック250曲', heardSongs, 250],
+    ['🗺️','遠征30県','30都道府県で参戦', prefs.size, 30],
   ];
   const unlocked = badges.filter(b=>b[3]>=b[4]).length;
 
