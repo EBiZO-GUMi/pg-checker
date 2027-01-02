@@ -376,6 +376,8 @@
   .setlist-info-bar { color:var(--muted); font-size:11px; margin-bottom:14px; padding:0 4px; }
 
 </style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-YF5RVWQRFT"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-YF5RVWQRFT');</script>
 </head>
 <body>
 
@@ -384,7 +386,7 @@
     <button id="header-toggle" onclick="toggleHeader()" aria-label="ヘッダーを開閉">▲</button>
     <h1>PORNO GRAFFITTI LIVE CHECKER</h1>
     <div class="subtitle">ライブで聴いたことある曲をチェック　🔗マークは同名曲と連動します</div>
-    <p class="intro">ポルノグラフィティの全楽曲と全ライブセトリ（1999年〜）をまとめた非公式チェッカーです。聴いたことのある曲にチェックを付け、参戦した公演を記録すると、参戦マップ・統計・実績バッジが育ちます。楽曲とセトリは毎週自動更新。Googleでログインすると、チェックと参戦記録を端末間で保存・同期できます。</p>
+    <p class="intro">ポルノグラフィティの全楽曲と全ライブセトリ（1999年〜）をまとめた非公式チェッカーです。聴いたことのある曲にチェックを付け、参戦した公演を記録すると、参戦マップ・統計・実績バッジが育ちます。楽曲とセトリは毎週自動更新。XやGoogleでログインすると、チェックと参戦記録を端末間で保存・同期できます。</p>
     <div class="stats-bar">
       <div class="stat"><span class="stat-num" id="checked-count">0</span><span class="stat-label">HEARD LIVE</span></div>
       <div class="stat"><span class="stat-num" id="total-count">0</span><span class="stat-label">TOTAL SONGS</span></div>
@@ -1730,8 +1732,8 @@ function renderMap(){
 }
 
 </script>
-<script src="firebase-config.js"></script>
-<script type="module" src="firebase-sync.js"></script>
+<script src="supabase-config.js"></script>
+<script type="module" src="supabase-sync.js"></script>
 
 
 <script>

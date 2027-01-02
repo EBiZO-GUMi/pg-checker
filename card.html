@@ -36,6 +36,8 @@ h2 { font-size:15px; margin:28px 0 10px;}
 #auth-area { display:flex; justify-content:center; gap:8px; align-items:center; margin-top:16px; font-size:12px; color:#8a7460;}
 .auth-btn { background:none; border:1px solid #e8d5bf; border-radius:999px; color:#8a7460; cursor:pointer; font-size:12px; padding:7px 16px;}
 </style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-YF5RVWQRFT"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-YF5RVWQRFT');</script>
 </head>
 <body>
 <div class="wrap">
@@ -72,7 +74,7 @@ h2 { font-size:15px; margin:28px 0 10px;}
   <a class="share" id="share" href="#" target="_blank" rel="noopener">𝕏 にカードを投稿する</a>
 <p class="note">公演単位の細かい記録は<a href="./porno_live_checker_full.html">フル版チェッカー</a>で。<br>データはフル版と共通です。</p>
 </div>
-<script src="./firebase-config.js"></script>
+<script src="./supabase-config.js"></script>
 <script>
 const STORAGE_KEY = 'pg_live_v4';
 const ATTENDED_KEY = 'pg_attended_v1';
@@ -317,6 +319,6 @@ function renderWizard(){
 
 loadData().then(() => { render(); renderWizard(); }).catch(e => { document.getElementById('c-title').textContent = '読み込み失敗'; console.error(e);});
 </script>
-<script src="./firebase-sync.js"></script>
+<script type="module" src="./supabase-sync.js"></script>
 </body>
 </html>

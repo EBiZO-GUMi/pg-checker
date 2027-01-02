@@ -1,6 +1,6 @@
 # pg-checker やりたいこと（2027-01-01メモ）
 
-- Twitter(X)連携（Xログイン保存: Supabase乗り換え or Cloudflare Worker追加、未決定）
+- Twitter(X)連携（Supabase乗り換え決定・プロジェクト作成済み・コード差し替え済み。残り: SQL実行、X/Googleプロバイダ有効化、X Developerアプリ作成＋クレジット購入）
 - マイページ作成
 - [x] X共有しやすい一枚画面（統計・バッジを1枚画像/カードで共有）
 - [x] 称号をもっとポルノグラフィティ寄りに（Geminiで案収集中 → badge-ideas.md）
@@ -9,5 +9,5 @@
 - GitHub Actions初回手動実行の確認
 - 独自ドメイン取得＋DNS設定でサイトURLをちゃんとしたものにする
 - 参戦リストの楽な入力（チケット写真・申込履歴のスクショから取り込み等）
-- Google Analytics導入（FirebaseでAnalytics有効化→measurementId取得→フル版・カード版に埋め込み）※有効化はユーザー作業
+- [x] Google Analytics導入（measurementId G-YF5RVWQRFT をフル版・カード版に埋め込み済み）
 - [x] カード画像保存（X共有用の一枚画像）
