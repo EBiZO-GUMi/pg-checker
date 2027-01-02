@@ -1,7 +1,7 @@
 # ポルノグラフィティ ライブ聴いたチェッカー
 
 ライブで聴いたことある曲をチェックする非公式ファンサイト。
-https://ebizo-gumi.github.io/pg-checker/porno_live_checker_full.html
+https://pg-checker.pxxnaoki1122.workers.dev/porno_live_checker_full.html
 
 ## 仕組み
 
