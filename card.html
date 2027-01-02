@@ -149,7 +149,7 @@ if (st.prefs.size >= 24) badges.push('🗾 日本列島サウダージ');
 if (st.heard >= 100) badges.push('🎶 君は100%');
 document.getElementById('c-badges').innerHTML = badges.slice(0, 4).map(b => `<span>${b}</span>`).join('');
 const text = `ポルノグラフィティ ライブ聴いたチェッカー🎤\n称号「${mainTitle(st)}」\n参戦 ${st.attended.length}公演 / 聴いた曲 ${st.heard}/${st.total}（${pct}%）\n参戦都道府県 ${st.prefs.size}/47\n#ポルノグラフィティ`;
-document.getElementById('share').href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent('https://pg-checker.pxxnaoki1122.workers.dev/card.html');
+document.getElementById('share').href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent('https://pg-checker.loveuper.workers.dev/card.html');
 renderTours();
 }
 let tourQuery = '', tourEra = 'all';
