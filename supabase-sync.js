@@ -76,7 +76,7 @@ async function init() {
       const xBtn = document.createElement('button');
       xBtn.className = 'auth-btn';
       xBtn.textContent = 'Xでログインして保存';
-      xBtn.onclick = () => signIn('twitter');
+      xBtn.onclick = () => signIn('x');
       const gBtn = document.createElement('button');
       gBtn.className = 'auth-btn';
       gBtn.textContent = 'Googleでログイン';
