@@ -1,6 +1,6 @@
 # pg-checker やりたいこと（2027-01-01メモ）
 
-- Twitter(X)連携（Supabase乗り換え決定・プロジェクト作成済み・コード差し替え済み。残り: SQL実行、X/Googleプロバイダ有効化、X Developerアプリ作成＋クレジット購入）
+- [x] Twitter(X)連携（Supabase X OAuth2.0ログイン＋user_data保存、2027-01-02設定完了。Googleログインは未有効化）
 - マイページ作成
 - [x] X共有しやすい一枚画面（統計・バッジを1枚画像/カードで共有）
 - [x] 称号をもっとポルノグラフィティ寄りに（Geminiで案収集中 → badge-ideas.md）
